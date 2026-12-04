@@ -165,32 +165,67 @@ function Silhouette({ items }: { items: Item[] }) {
 
 /* ================= start screen ================= */
 
-const CLOTH_COLORS = ['#d985a5', '#a8c3e8', '#f5d76e', '#b5d99c', '#e8a8bf', '#9ad1d4']
+/* 登録した色名 → シルエット用の色 */
+const COLOR_HEX: Record<string, string> = {
+  '白': '#f5f2ee', '黒': '#3a3238', 'ピンク': '#e8a8bf', '赤': '#d9536a',
+  'オレンジ': '#eda45c', '黄色': '#f5d76e', '緑': '#8fc97f', '水色': '#9ad1d4',
+  '青': '#6f9fd8', '紫': '#b18fd9', 'ベージュ': '#e3d3b8', '茶色': '#9a6b44',
+  'グレー': '#b9b3b8', 'その他': '#cbb8c2',
+}
+const itemHex = (it: Item) => COLOR_HEX[it.color] ?? '#cbb8c2'
 
-function ClosetInterior({ zoom }: { zoom: boolean }) {
+/* スタート画面のクローゼット内部の配置ルール（登録順に、各置き場の上限まで）
+   レール（吊るす）: トップス系・アウター・ワンピース … 最大6点
+   棚（たたむ）   : パンツ・スカート・頭・アクセサリー・その他 … 最大3点
+   床置き         : バッグ・靴 … 最大3点 */
+const HANG_CATS = [...TOP_FAMILY, 'アウター', 'ワンピース']
+const FOLD_CATS = [...BOTTOM_FAMILY, '頭', 'アクセサリー', 'その他']
+const FLOOR_CATS = ['バッグ', '靴']
+const HANG_MAX = 6
+const FOLD_MAX = 3
+const FLOOR_MAX = 3
+
+function ClosetInterior({ zoom, items }: { zoom: boolean; items: Item[] }) {
+  const hanging = items.filter((i) => HANG_CATS.includes(i.category)).slice(0, HANG_MAX)
+  const folded = items.filter((i) => FOLD_CATS.includes(i.category)).slice(0, FOLD_MAX)
+  const floor = items.filter((i) => FLOOR_CATS.includes(i.category)).slice(0, FLOOR_MAX)
   return (
     <div className={`start-interior ${zoom ? 'zoom' : ''}`}>
       <div className="interior-rail" />
-      {CLOTH_COLORS.map((c, i) => (
-        <div className="hanging" key={i} style={{ left: `${12 + i * 13}%` }}>
+      {hanging.map((it, i) => (
+        <div className="hanging" key={it.id} style={{ left: `${12 + i * 13}%` }}>
           <div className="hanger" />
-          <div className="cloth" style={{ background: c }} />
+          {it.photo ? (
+            <img className="cloth-photo" src={it.photo} alt={it.name} />
+          ) : (
+            <div className="cloth" style={{ background: itemHex(it) }} />
+          )}
         </div>
       ))}
       <div className="interior-shelf" style={{ top: '56%' }} />
-      {[0, 1, 2].map((i) => (
-        <div className="folded" key={i} style={{ left: `${16 + i * 26}%`, top: 'calc(56% - 15px)', background: CLOTH_COLORS[(i + 2) % CLOTH_COLORS.length] }} />
-      ))}
+      {folded.map((it, i) =>
+        it.photo ? (
+          <img className="folded folded-photo" key={it.id} src={it.photo} alt={it.name}
+            style={{ left: `${16 + i * 26}%`, top: 'calc(56% - 15px)' }} />
+        ) : (
+          <div className="folded" key={it.id}
+            style={{ left: `${16 + i * 26}%`, top: 'calc(56% - 15px)', background: itemHex(it) }} />
+        ),
+      )}
       <div className="interior-floor">
-        <div className="floor-item" style={{ background: '#c98ba6' }} />
-        <div className="floor-item" style={{ background: '#8a6844', width: 46 }} />
-        <div className="floor-item" style={{ background: '#a8c3e8', width: 46 }} />
+        {floor.map((it) =>
+          it.photo ? (
+            <div className="floor-item" key={it.id}><img src={it.photo} alt={it.name} /></div>
+          ) : (
+            <div className="floor-item" key={it.id} style={{ background: itemHex(it) }} />
+          ),
+        )}
       </div>
     </div>
   )
 }
 
-function StartScreen({ onDone }: { onDone: () => void }) {
+function StartScreen({ onDone, items }: { onDone: () => void; items: Item[] }) {
   const [phase, setPhase] = useState<'idle' | 'opening' | 'entering'>('idle')
   const timers = useRef<number[]>([])
 
@@ -215,7 +250,7 @@ function StartScreen({ onDone }: { onDone: () => void }) {
       onClick={start}
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') start() }}
     >
-      <ClosetInterior zoom={phase === 'entering'} />
+      <ClosetInterior zoom={phase === 'entering'} items={items} />
       <div className={`door left ${opening ? 'open' : ''}`}><div className="handle" /></div>
       <div className={`door right ${opening ? 'open' : ''}`}><div className="handle" /></div>
       <div className="start-logo">closetly°<small>FAMILY CLOSET</small></div>
@@ -451,7 +486,7 @@ export default function App() {
   const hour = Number(new Date().toLocaleString('en-US', { timeZone: 'Asia/Tokyo', hour: 'numeric', hour12: false }))
   const greeting = hour < 11 ? 'おはようございます' : hour < 18 ? 'こんにちは' : 'こんばんは'
 
-  if (!started) return <StartScreen onDone={() => setStarted(true)} />
+  if (!started) return <StartScreen items={myItems} onDone={() => setStarted(true)} />
 
   return (
     <div className="app">
