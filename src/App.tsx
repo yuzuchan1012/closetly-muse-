@@ -212,6 +212,7 @@ function ClosetInterior({ zoom, items }: { zoom: boolean; items: Item[] }) {
             style={{ left: `${16 + i * 26}%`, top: 'calc(56% - 15px)', background: itemHex(it) }} />
         ),
       )}
+      <p className="interior-welcome">WELCOME TO YOUR CLOSET ♡</p>
       <div className="interior-floor">
         {floor.map((it) =>
           it.photo ? (
@@ -251,10 +252,36 @@ function StartScreen({ onDone, items }: { onDone: () => void; items: Item[] }) {
       onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') start() }}
     >
       <ClosetInterior zoom={phase === 'entering'} items={items} />
-      <div className={`door left ${opening ? 'open' : ''}`}><div className="handle" /></div>
-      <div className={`door right ${opening ? 'open' : ''}`}><div className="handle" /></div>
-      <div className="start-logo">closetly°<small>FAMILY CLOSET</small></div>
-      <div className="start-prompt">タップして開く</div>
+      <div className={`door left ${opening ? 'open' : ''}`}>
+        <span className="grain g1" /><span className="grain g2" /><span className="grain g3" />
+        <div className="door-panel top" /><div className="door-panel bottom" />
+        <span className="knob k-top" /><span className="handle" /><span className="knob k-bottom" />
+      </div>
+      <div className={`door right ${opening ? 'open' : ''}`}>
+        <span className="grain g1" /><span className="grain g2" /><span className="grain g3" />
+        <div className="door-panel top" /><div className="door-panel bottom" />
+        <span className="knob k-top" /><span className="handle" /><span className="knob k-bottom" />
+      </div>
+      <div className="start-vignette" />
+      <div className="start-logo">
+        <p className="start-eyebrow">FAMILY CLOSET APP</p>
+        <h1 className="start-wordmark">closetly°</h1>
+        <p className="start-sub">家族で使えるクローゼット管理アプリ</p>
+        <p className="start-sub2">服を写真で整理して、コーデをもっと楽しく</p>
+      </div>
+      <div className="start-prompt">
+        <p className="start-tap">
+          <span className="start-tap-main">タップして開く</span>
+          <span className="start-tap-en">— TAP TO OPEN —</span>
+        </p>
+        <p className="start-note">画面のどこをタップしてもはじまります</p>
+      </div>
+      {phase === 'entering' && (
+        <>
+          <div className="start-light" />
+          <div className="start-sparkle">✦ ♡ ✦</div>
+        </>
+      )}
     </div>
   )
 }
